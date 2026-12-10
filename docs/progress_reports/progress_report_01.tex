@@ -1,0 +1,355 @@
+
+\documentclass[11pt,a4paper]{article}
+
+% -------------------- PACKAGES --------------------
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+% -------------------- COLORS --------------------
+\definecolor{darkblue}{RGB}{20,45,85}
+\definecolor{codebg}{RGB}{245,247,250}
+\definecolor{codegreen}{RGB}{30,120,70}
+
+% -------------------- HYPERLINKS --------------------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    urlcolor=blue,
+    citecolor=darkblue
+}
+
+% -------------------- CODE LISTING STYLE --------------------
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+% -------------------- HEADER AND FOOTER --------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{FAULTSCOPE}}
+\rhead{Development Log}
+\cfoot{\thepage}
+
+% -------------------- TITLE --------------------
+\title{
+    \vspace{-1cm}
+    \textbf{\Huge FAULTSCOPE}\\[0.3cm]
+    \Large SRAM MBIST and Fault-Injection Verification Framework\\[0.4cm]
+    \large Development Progress Report
+}
+
+\author{Project Development Log}
+\date{31st October 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\textbf{Project Repository:}\\
+\url{https://github.com/charolette-xiome/FAULTSCOPE}
+\end{center}
+
+\tableofcontents
+\newpage
+
+% ==================================================
+\section{Project Overview}
+
+FAULTSCOPE is an open-source project focused on the
+design and verification of a fault-aware SRAM
+Built-In Self-Test (MBIST) controller.
+
+The project aims to implement a configurable SRAM
+model, a March C- test algorithm, and a fault-injection
+framework using SystemVerilog.
+
+\subsection{Target Specifications}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Target} \\
+\midrule
+Memory Type & Single-Port SRAM \\
+Memory Depth & 256 words \\
+Data Width & 8 bits \\
+Address Width & 8 bits \\
+Test Algorithm & March C- \\
+Elementary Operations & 2560 \\
+RTL Language & SystemVerilog \\
+Simulator & Verilator \\
+Waveform Viewer & GTKWave \\
+Automation & Python \\
+\bottomrule
+\end{tabular}
+\caption{Project target specifications}
+\end{table}
+
+% ==================================================
+\section{Development Environment Setup}
+
+\subsection{Operating System}
+
+\begin{itemize}
+    \item Host OS: Windows 11
+    \item Development Environment: Ubuntu 26.04.1 LTS
+    \item Linux Subsystem: WSL2
+    \item Linux Username: mark\_vii
+\end{itemize}
+
+\subsection{Installed Development Tools}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Tool} & \textbf{Version} & \textbf{Status} \\
+\midrule
+Ubuntu & 26.04.1 LTS & Verified \\
+WSL & Version 2 & Verified \\
+Verilator & 5.032 & Verified \\
+Git & 2.53.0 & Verified \\
+Python & 3.14.4 & Verified \\
+\bottomrule
+\end{tabular}
+\caption{Development environment}
+\end{table}
+
+\subsection{Verification Commands}
+
+The following commands were executed successfully:
+
+\begin{lstlisting}[language=bash]
+verilator --version
+git --version
+python3 --version
+which verilator
+\end{lstlisting}
+
+Verilator executable location:
+
+\begin{lstlisting}
+ /usr/bin/verilator
+\end{lstlisting}
+
+% ==================================================
+\section{Milestone 1: Technical Specification}
+
+\subsection{Repository Initialization}
+
+The existing GitHub repository was cloned into
+the Ubuntu Linux filesystem.
+
+Repository directory:
+
+\begin{lstlisting}
+/home/mark_vii/FAULTSCOPE
+\end{lstlisting}
+
+The following directory structure was created:
+
+\begin{lstlisting}
+FAULTSCOPE/
+|
+|-- README.md
+|-- docs/
+|-- rtl/
+|-- verification/
+|-- tests/
+|-- results/
+|-- scripts/
+\end{lstlisting}
+
+\subsection{Technical Specification Document}
+
+Created:
+
+\begin{lstlisting}
+docs/specification.md
+\end{lstlisting}
+
+The document defines:
+
+\begin{enumerate}
+    \item Project overview
+    \item SRAM memory specifications
+    \item SRAM interface signals
+    \item Memory read/write behaviour
+    \item March C- algorithm
+    \item Fault models
+    \item Verification objectives
+\end{enumerate}
+
+\subsection{SRAM Interface Definition}
+
+The initial interface contains:
+
+\begin{itemize}
+    \item clk
+    \item rst\_n
+    \item cs
+    \item we
+    \item addr[7:0]
+    \item wdata[7:0]
+    \item rdata[7:0]
+\end{itemize}
+
+Memory behaviour is defined as synchronous
+read and synchronous write.
+
+Reset clears the read output but does not erase
+the memory array.
+
+% ==================================================
+\section{March C- Algorithm}
+
+The intended six-element March C- sequence is:
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{ccc}
+\toprule
+\textbf{Element} & \textbf{Direction} & \textbf{Operations} \\
+\midrule
+M0 & Ascending & w0 \\
+M1 & Ascending & r0, w1 \\
+M2 & Ascending & r1, w0 \\
+M3 & Descending & r0, w1 \\
+M4 & Descending & r1, w0 \\
+M5 & Ascending & r0 \\
+\bottomrule
+\end{tabular}
+\caption{March C- sequence}
+\end{table}
+
+For a 256-word memory:
+
+\[
+N_{\text{operations}} = 10N
+\]
+
+\[
+N_{\text{operations}} = 10 \times 256
+= 2560
+\]
+
+% ==================================================
+\section{Milestone 1: Completion Status}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{Xcc}
+\toprule
+\textbf{Task} & \textbf{Status} & \textbf{Evidence} \\
+\midrule
+WSL2 Installation & Complete & Kernel verified \\
+Ubuntu Installation & Complete & Version verified \\
+Verilator Installation & Complete & Version verified \\
+Git Installation & Complete & Version verified \\
+Python Installation & Complete & Version verified \\
+Repository Setup & Complete & Directories created \\
+Specification Document & Complete & File verified \\
+SRAM RTL & Pending & Not implemented \\
+SRAM Testbench & Pending & Not implemented \\
+MBIST Controller & Pending & Not implemented \\
+Fault Injector & Pending & Not implemented \\
+\bottomrule
+\end{tabularx}
+\caption{Development milestone tracker}
+\end{table}
+
+% ==================================================
+\section{Git Verification}
+
+The following command was executed:
+
+\begin{lstlisting}[language=bash]
+git status --short
+\end{lstlisting}
+
+Observed output:
+
+\begin{lstlisting}
+?? docs/
+\end{lstlisting}
+
+The specification file was independently verified:
+
+\begin{lstlisting}[language=bash]
+ls -l docs/
+\end{lstlisting}
+
+Observed file:
+
+\begin{lstlisting}
+specification.md
+Size: 1852 bytes
+\end{lstlisting}
+
+The file is present locally but has not yet
+been committed to Git.
+
+% ==================================================
+\section{Next Development Milestone}
+
+\textbf{Milestone 2: SRAM Behavioural Model}
+
+The next development activities are:
+
+\begin{enumerate}
+    \item Implement sram\_model.sv.
+    \item Define the 256 x 8 memory array.
+    \item Implement synchronous read operations.
+    \item Implement synchronous write operations.
+    \item Implement chip-select functionality.
+    \item Handle reset and memory initialization.
+    \item Create an independent SRAM testbench.
+    \item Verify normal read/write operations.
+    \item Inspect simulation waveforms using GTKWave.
+\end{enumerate}
+
+\textbf{Expected deliverable:}
+
+A functional, independently verified,
+single-port behavioural SRAM model.
+
+% ==================================================
+\section{Conclusion}
+
+The initial development environment has been
+successfully configured using Windows 11,
+WSL2 and Ubuntu.
+
+The FAULTSCOPE repository structure has been
+created, and the initial technical specification
+has been documented and verified.
+
+The next phase will focus on implementing and
+testing the SRAM behavioural model before
+integrating the MBIST controller.
+
+\vspace{1cm}
+
+\begin{center}
+\textbf{End of Progress Report 01}\\
+\textit{FAULTSCOPE Development Log}
+\end{center}
+
+\end{document}
