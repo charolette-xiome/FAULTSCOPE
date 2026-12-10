@@ -10,7 +10,6 @@ FaultScope is a small, fully open-source project that designs a **Memory Built-I
 | **Algorithm** | March C− (10N operations) |
 | **Languages** | SystemVerilog (RTL + testbench), Python 3 (campaign runner + reporting) |
 | **Tools** | Verilator, GTKWave, Yosys, SymbiYosys (optional), Git |
-| **Planned effort** | ~35 focused hours |
 | **Cost** | No paid EDA tools required |
 
 > **Project status:** Planning / specification stage. The roadmap below tracks progress; tick the milestones as they are completed.
